@@ -30,7 +30,6 @@ function HotelCardItem({ hotel }) {
                     <h2 className='text-xs text-gray-500'>📍{hotel?.address}</h2>
                     <h2 className='text-sm'>💰{hotel?.price}</h2>
                     <h2 className='text-sm'>⭐{hotel?.rating}</h2>
-
                 </div>
             </div></Link>
     )

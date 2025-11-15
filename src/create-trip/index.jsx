@@ -57,35 +57,82 @@ function CreateTrip() {
     setLoading(true)
 
     const FINAL_PROMPT = AI_PROMPT
-      .replace('{location}', formData?.location?.label)
-      .replace('{totalDays}', formData?.noOfDays)
-      .replace('{traveler}', formData?.traveler)
-      .replace('{budget}', formData?.budget)
-      .replace('{budget}', formData?.budget)
-      .replace('{totalDays}', formData?.noOfDays)
+      .replace('{location}', formData?.location?.label || 'New York')
+      .replace('{totalDays}', formData?.noOfDays || '1')
+      .replace('{traveler}', formData?.traveler || '')
+      .replace('{budget}', formData?.budget || '')
+      .replace('{budget}', formData?.budget || '')
+      .replace('{totalDays}', formData?.noOfDays|| '1');
 
     // console.log(FINAL_PROMPT)
 
     const result = await chatSession.sendMessage(FINAL_PROMPT);
-    console.log(result?.response?.text());
+    console.log("Ai Response:",result?.response?.text());
     setLoading(false)
     SaveAiTrip(result?.response?.text())
   }
 
   const SaveAiTrip = async (TripData) => {
-    setLoading(true)
-    const user = JSON.parse(localStorage.getItem('user'))
-    const docId = Date.now().toString();
-    // Add a new document in collection "AITrips"
-    await setDoc(doc(db, "AITrips", docId), {
-      userSelection: formData,
-      tripData: JSON.parse(TripData),
-      userEmail: user?.email,
-      id: docId
+  setLoading(true);
+  const user = JSON.parse(localStorage.getItem("user"));
+  const docId = Date.now().toString();
+
+  let parsedTripData = JSON.parse(TripData);
+
+  // 🧠 Normalize: support both array or object responses
+  if (Array.isArray(parsedTripData)) {
+    // Convert array to object format { "Day 1": ..., "Day 2": ... }
+    const objData = {};
+    parsedTripData.forEach((item, idx) => {
+      objData[`Day ${idx + 1}`] = item;
     });
-    setLoading(false)
-    navigate('/view-trip/' + docId)
+    parsedTripData = objData;
   }
+
+  // ✅ Enforce exact number of days
+  const totalDays = parseInt(formData?.noOfDays || 1);
+  const dayKeys = Object.keys(parsedTripData);
+  const correctedData = {};
+
+  for (let i = 0; i < totalDays; i++) {
+    const key = `Day ${i + 1}`;
+    if (parsedTripData[key]) {
+      correctedData[key] = parsedTripData[key];
+    } else {
+      // 🪄 Fill missing days with placeholders
+      correctedData[key] = {
+        Hotel: {
+          name: "Hotel TBD",
+          description: "To be decided",
+          address: "",
+          price: "",
+          rating: 0,
+          imageurl: "",
+          geocoordinates: [0, 0],
+        },
+        Itinerary: [],
+      };
+    }
+  }
+
+  // ✅ Flatten all itinerary places
+  const allPlaces = Object.values(correctedData).flatMap(
+    (day) => day.Itinerary || []
+  );
+
+  await setDoc(doc(db, "AITrips", docId), {
+    userSelection: formData,
+    tripData: allPlaces,
+    userEmail: user?.email,
+    id: docId,
+    placetovisit: correctedData,
+  });
+
+  setLoading(false);
+  navigate("/view-trip/" + docId);
+};
+
+
 
   const login = useGoogleLogin({
     onSuccess: (res) => GetUserProfile(res),

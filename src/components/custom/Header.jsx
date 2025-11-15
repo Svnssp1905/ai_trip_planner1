@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Button } from '../ui/button'
+import { Link } from 'react-router-dom';
 import {
   Popover,
   PopoverContent,
@@ -46,22 +47,34 @@ function Header() {
 
   return (
     <div className='shadow-sm flex justify-between items-center px-6'>
-      <img src="/logo.svg" alt="Logo" />
+      <a href="/" className="flex items-center justify-center">
+        <Button
+          variant="ghost"
+          className="flex items-center justify-center p-4 m-4 bg-transparent border-none hover:bg-transparent shadow-none focus:ring-0"
+        >
+          <img
+            src="/logo.svg"
+            alt="Logo"
+            className="h-auto w-auto"
+          />
+        </Button>
+      </a>
+
       <div>
         {user ?
           <div className='flex items-center gap-3'>
             <a href="/create-trip">
-            <Button variant="outline" className="rounded-full">+ Create Trip</Button>
+              <Button variant="outline" className="rounded-full">+ Create Trip</Button>
             </a>
             <a href="/my-trips">
-            <Button variant="outline" className="rounded-full">My Trips</Button>
+              <Button variant="outline" className="rounded-full">My Trips</Button>
             </a>
             <Popover>
-              <PopoverTrigger>             
+              <PopoverTrigger>
                 <img src={user?.picture} alt="" className='h-[35px] w-[35px] rounded-full' />
               </PopoverTrigger>
               <PopoverContent>
-                <h2 className='cursor-pointer' onClick={()=>{
+                <h2 className='cursor-pointer' onClick={() => {
                   googleLogout();
                   localStorage.clear();
                   window.location.reload();
@@ -69,7 +82,7 @@ function Header() {
               </PopoverContent>
             </Popover>
 
-          </div> : <Button onClick={()=>setOpenDialog(true)}>Sign In</Button>}
+          </div> : <Button onClick={() => setOpenDialog(true)}>Sign In</Button>}
       </div>
 
       <Dialog open={openDialog}>
