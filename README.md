@@ -69,3 +69,4 @@ Responsive view on mobile: <br>
 - Firebase Project: Set up a Firebase project and configure Firestore and Authentication. Obtain your Firebase configuration keys.
 - Google API Keys: Obtain API keys for Google Generative AI and Google Places API.
 "# ai_trip_planner" 
+"# ai_trip_planner1" 
